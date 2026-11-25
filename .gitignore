@@ -12,6 +12,6 @@
 **/_CompileInfo/
 **/_Libraries/
 
-/Intecre.TwinSAFE.Models/Intecre.TwinSAFE.Models.dependencies.json
-/Intecre.TwinSAFE.Models/Intecre.TwinSAFE.Models.dependencies.md
+*.dependencies.json
+*.dependencies.md
 /bin/archive/
