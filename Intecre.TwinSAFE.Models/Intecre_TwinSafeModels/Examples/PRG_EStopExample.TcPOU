@@ -22,8 +22,10 @@ VAR
     outputTerminal : T_SafeOutputTerminal(group := group); // EL2904
     eStop : T_SafeEStop(group := group) := (Parameters := (DiscrepancyTime1 := T#500MS, DelayTime := T#1S));
 
-    // --- simulated contactors: pull in 50 ms after the safe output energises; EDM1 = NOT pulled in
+    // --- simulated contactors: pull in 50 ms after the safe output energises; the NC auxiliary contact
+    //     (contactorFeedback) is closed while they are dropped out and feeds EDM1 as it is, as in the field
     contactorPullIn : TON;
+    contactorFeedback : BOOL := TRUE;
 END_VAR
 ]]></Declaration>
     <Implementation>
@@ -36,7 +38,7 @@ inputTerminal(Channel1 := eStopChannel1, Channel2 := eStopChannel2);
 // FB ESTOP wired as in the safety project: EStopIn1/2 two channel, EDM1 and Restart from standard signals
 eStop(
     Restart := restartButton,
-    EDM1 := NOT contactorPullIn.Q,
+    EDM1 := contactorFeedback,
     EStopIn1 := inputTerminal.SafeIn1,
     EStopIn2 := inputTerminal.SafeIn2
 );
@@ -46,6 +48,7 @@ outputTerminal(SafeOut1 := eStop.EStopOut, SafeOut2 := eStop.EStopDelOut);
 
 // Simulated contactors follow the field output
 contactorPullIn(IN := outputTerminal.Channel1, PT := T#50MS);
+contactorFeedback := NOT contactorPullIn.Q;
 ]]></ST>
     </Implementation>
   </POU>
